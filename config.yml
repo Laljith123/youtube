@@ -1,0 +1,16 @@
+# Settings for the daily Shorts bot. Change these freely.
+reference_channel: "@CNZ_BLAZE"     # channel we watch for format ideas (never re-uploaded)
+series_name: "Day {day} of growing my channel"
+title_template: "Day {day} | watch my channel grow \U0001F4C8 #shorts"
+description_template: |
+  Day {day} of growing this channel from scratch. These are my real YouTube Analytics numbers.
+  Subscribe to see Day {next_day}.
+
+  Music: original track made for this channel.
+  #shorts #youtubegrowth #day{day}
+tags: ["shorts", "youtube growth", "channel growth", "day {day}", "small youtuber"]
+category_id: "22"                    # People & Blogs, same as the reference channel
+privacy: "public"                    # public, unlisted or private
+min_seconds: 15
+max_seconds: 25
+default_seconds: 18

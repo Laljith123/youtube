@@ -1,0 +1,83 @@
+name: Daily Short
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # 02:00 UTC = 7:30 AM IST, the reference channel's best window
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Render only, do not upload"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-short
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      YT_API_KEY: ${{ secrets.YT_API_KEY }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -r requirements.txt
+
+      - name: Which day is it?
+        id: day
+        run: echo "n=$(python scripts/next_day.py)" >> "$GITHUB_OUTPUT"
+
+      - name: Check reference channel for format ideas
+        run: python scripts/watch_reference.py
+
+      - name: Pull my real analytics
+        continue-on-error: true
+        run: python scripts/fetch_analytics.py
+
+      - name: Render today's Short
+        if: steps.day.outputs.n != ''
+        run: |
+          python scripts/render_short.py --day ${{ steps.day.outputs.n }}
+          mkdir -p data/renders
+          cp out/short.png data/renders/day-${{ steps.day.outputs.n }}.png
+
+      - name: Upload to YouTube
+        if: steps.day.outputs.n != '' && inputs.dry_run != true
+        run: |
+          python scripts/upload.py --day ${{ steps.day.outputs.n }} --file out/short.mp4
+          python scripts/next_day.py --commit
+
+      - name: Keep the rendered video as a run artifact
+        if: steps.day.outputs.n != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: day-${{ steps.day.outputs.n }}-short
+          path: out/
+          retention-days: 14
+
+      - name: Write report and save history
+        if: always()
+        run: |
+          python scripts/report.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data reports
+          git diff --cached --quiet || git commit -m "Daily data: $(date -u +%F)"
+          git push
