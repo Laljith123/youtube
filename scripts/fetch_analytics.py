@@ -23,6 +23,32 @@ def get(url, token, **params):
     return r.json()
 
 
+def fallback_summary(stats, vids):
+    """Last-28-day numbers from the Data API history in this repo, when the Analytics API is unavailable.
+
+    Views and subscribers: change versus the channel_daily.csv row closest to 28 days ago (or the
+    first row we have). Likes: sum over the recent uploads. Watch time isn't in the Data API, so it
+    is None (shown as a dash) unless the channel has no views at all, in which case it is truly 0.
+    """
+    import csv
+
+    path = DATA / "history" / "channel_daily.csv"
+    rows = list(csv.DictReader(open(path, encoding="utf-8"))) if path.exists() else []
+    since = (today() - dt.timedelta(days=28)).isoformat()
+    base = next((r for r in rows if r["date"] >= since), rows[0] if rows else None)
+    views, subs = int(stats.get("viewCount", 0)), int(stats.get("subscriberCount", 0))
+    bv = int(base["views"] or 0) if base else 0
+    bs = int(base["subscribers"] or 0) if base else 0
+    if base and base["date"] == today().isoformat() and len(rows) == 1:
+        bv = bs = 0  # first ever run: everything so far counts
+    return {
+        "views_28d": max(0, views - bv),
+        "watch_hours_28d": 0 if views == 0 else None,
+        "subs_gained_28d": subs - bs,
+        "likes_28d": sum(int(v["likes"]) for v in vids),
+    }
+
+
 def main():
     token = access_token()
     if not token:
@@ -41,11 +67,18 @@ def main():
     # YouTube finalises data with a 2-3 day delay.
     end = today() - dt.timedelta(days=1)
     start = end - dt.timedelta(days=55)
-    rep = get(
-        ANALYTICS_API, token, ids="channel==MINE", startDate=start.isoformat(), endDate=end.isoformat(),
-        metrics="views,estimatedMinutesWatched,subscribersGained,subscribersLost,likes", dimensions="day", sort="day",
-    )
-    all_days = [dict(zip([h["name"] for h in rep["columnHeaders"]], row)) for row in rep.get("rows", [])]
+    analytics_ok = True
+    try:
+        rep = get(
+            ANALYTICS_API, token, ids="channel==MINE", startDate=start.isoformat(), endDate=end.isoformat(),
+            metrics="views,estimatedMinutesWatched,subscribersGained,subscribersLost,likes", dimensions="day", sort="day",
+        )
+        all_days = [dict(zip([h["name"] for h in rep["columnHeaders"]], row)) for row in rep.get("rows", [])]
+    except requests.HTTPError as e:
+        # Fall back to Data API numbers only (still real); log why.
+        print(f"::warning::YouTube Analytics API failed, using Data API stats only: {e} {e.response.text[:400]}", file=sys.stderr)
+        analytics_ok = False
+        all_days = []
     cut = (end - dt.timedelta(days=27)).isoformat()
     days = [d for d in all_days if d["day"] >= cut]
     prev = [d for d in all_days if d["day"] < cut]
@@ -66,7 +99,12 @@ def main():
 
     # Per-video snapshot of recent uploads.
     uploads = ch["contentDetails"]["relatedPlaylists"]["uploads"]
-    items = get(f"{DATA_API}/playlistItems", token, part="contentDetails", playlistId=uploads, maxResults=50).get("items", [])
+    try:
+        items = get(f"{DATA_API}/playlistItems", token, part="contentDetails", playlistId=uploads, maxResults=50).get("items", [])
+    except requests.HTTPError as e:
+        if e.response.status_code != 404:  # a brand-new channel has no uploads playlist yet
+            raise
+        items = []
     ids = [i["contentDetails"]["videoId"] for i in items]
     vids = []
     if ids:
@@ -103,17 +141,23 @@ def main():
         }
 
     daily_views = [int(d["views"]) for d in days]
+    summary = {
+        "views_28d": sum(daily_views),
+        "watch_hours_28d": round(sum(float(d["estimatedMinutesWatched"]) for d in days) / 60, 1),
+        "subs_gained_28d": sum(int(d["subscribersGained"]) - int(d["subscribersLost"]) for d in days),
+        "likes_28d": int(total(days, "likes")),
+    }
+    if not analytics_ok:
+        summary = fallback_summary(stats, vids)
     write_json(DATA / "latest.json", {
+        "analytics_api": analytics_ok,
         "date": run_date,
         "channel_title": ch["snippet"]["title"],
         "subscribers": int(stats.get("subscriberCount", 0)),
         "total_views": int(stats.get("viewCount", 0)),
         "video_count": int(stats.get("videoCount", 0)),
-        "views_28d": sum(daily_views),
-        "watch_hours_28d": round(sum(float(d["estimatedMinutesWatched"]) for d in days) / 60, 1),
-        "subs_gained_28d": sum(int(d["subscribersGained"]) - int(d["subscribersLost"]) for d in days),
+        **summary,
         "daily_views": daily_views,
-        "likes_28d": int(total(days, "likes")),
         "prev": {  # the 28 days before, for the green/red arrows
             "views_28d": int(total(prev, "views")),
             "watch_hours_28d": round(total(prev, "estimatedMinutesWatched") / 60, 1),

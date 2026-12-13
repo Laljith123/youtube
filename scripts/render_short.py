@@ -82,7 +82,9 @@ def text_emoji(img, d, xy, text, f, fill):
 
 
 def short_num(n, decimals_small=False):
-    """YouTube style: 7.8m, 8.9k, 924."""
+    """YouTube style: 7.8m, 8.9k, 924. None means unknown and is shown as a dash."""
+    if n is None:
+        return "–"
     n = float(n)
     if abs(n) >= 1e6:
         return f"{n / 1e6:.1f}m".replace(".0m", "m")
@@ -105,7 +107,7 @@ def up_badge(d, x, y, r, up=True):
 
 def trend(cur, prev_block, key):
     """True/False for up/down versus the previous 28 days, None when unknown or flat."""
-    if not prev_block or prev_block.get(key) is None:
+    if cur is None or not prev_block or prev_block.get(key) is None:
         return None
     if cur > prev_block[key]:
         return True
@@ -152,7 +154,7 @@ def dashboard(s, thumb=None):
     tiles = [
         ("Views", short_num(s["views_28d"]), trend(s["views_28d"], prev, "views_28d")),
         ("Watch time (hours)", short_num(s["watch_hours_28d"], True), trend(s["watch_hours_28d"], prev, "watch_hours_28d")),
-        ("Subscribers", ("+" if s["subs_gained_28d"] >= 0 else "") + short_num(s["subs_gained_28d"], True),
+        ("Subscribers", ("+" if (s["subs_gained_28d"] or 0) >= 0 else "") + short_num(s["subs_gained_28d"], True),
          trend(s["subs_gained_28d"], prev, "subs_gained_28d")),
         ("Likes", short_num(s.get("likes_28d", 0), True), trend(s.get("likes_28d", 0), prev, "likes_28d")),
     ]
