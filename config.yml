@@ -1,4 +1,5 @@
 # Settings for the daily Shorts bot. Change these freely.
+channel_name: "30 day plan"         # shown if the API does not return a name
 reference_channel: "@CNZ_BLAZE"     # channel we watch for format ideas (never re-uploaded)
 series_name: "Day {day} of growing my channel"
 title_template: "Try this audio\U0001F631 | Day {day} #shorts"

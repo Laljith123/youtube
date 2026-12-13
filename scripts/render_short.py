@@ -139,7 +139,7 @@ def dashboard(s, thumb=None):
     mask = Image.new("L", (200, 200), 0)
     ImageDraw.Draw(mask).ellipse([0, 0, 199, 199], fill=255)
     page.paste(av, (x0, 60), mask)
-    name = s.get("channel_title") or "My channel"
+    name = s.get("channel_title") or "Your channel"
     d.text((x0 + 245, 95), name, font=font("medium", 41), fill=TEXT)
     d.text((x0 + 245, 145), f"{int(s['subscribers']):,}", font=font("bold", 60), fill=TEXT)
     d.text((x0 + 245, 220), "Total subscribers", font=font("regular", 34), fill=MUTED)
@@ -229,7 +229,7 @@ def dashboard(s, thumb=None):
         bt = "Go to video analytics"
         d.text(((W - d.textlength(bt, font=font("medium", 34))) / 2, by + 30), bt, font=font("medium", 34), fill=TEXT)
     else:
-        d.text((x0 + 60, cy0 + 60), "No videos yet. Day 1 starts now.", font=font("regular", 36), fill=MUTED)
+        d.text((x0 + 60, cy0 + 60), "No published content yet", font=font("regular", 36), fill=MUTED)
     return page
 
 
@@ -270,9 +270,10 @@ def main():
     s = read_json(DATA / "latest.json", None)
     if args.require_fresh and (not s or s.get("date") != today().isoformat()):
         raise SystemExit("No fresh analytics for today, so not rendering a video that claims real numbers.")
-    s = s or {"channel_title": "My channel", "subscribers": 0, "views_28d": 0, "watch_hours_28d": 0,
+    s = s or {"channel_title": cfg.get("channel_name"), "subscribers": 0, "views_28d": 0, "watch_hours_28d": 0,
               "subs_gained_28d": 0, "likes_28d": 0, "latest_video": None}
 
+    s["channel_title"] = s.get("channel_title") or cfg.get("channel_name")
     captions = cfg.get("captions") or ["Try this audio"]
     caption = captions[(args.day - 1) % len(captions)]
     cap = caption_layer(caption, cfg.get("caption_emoji", "\U0001F631"))
@@ -283,7 +284,7 @@ def main():
     page = dashboard(s, thumb)
 
     seconds = pick_seconds(cfg)
-    scroll_max = 480  # px the page scrolls over the video, like a slow thumb scroll
+    scroll_max = 480 if s.get("latest_video") else 120  # px the page scrolls over the video, like a slow thumb scroll
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
