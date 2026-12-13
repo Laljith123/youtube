@@ -13,6 +13,7 @@ description_template: |
 tags: ["shorts", "youtube growth", "channel growth", "day {day}", "small youtuber"]
 category_id: "22"                    # People & Blogs, same as the reference channel
 privacy: "public"                    # public, unlisted or private
+seconds: 9                           # fixed video length; remove to follow the reference channel's best length
 min_seconds: 15
 max_seconds: 25
 default_seconds: 18

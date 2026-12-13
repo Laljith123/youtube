@@ -251,6 +251,8 @@ def caption_layer(text, emo):
 
 
 def pick_seconds(cfg):
+    if cfg.get("seconds"):
+        return int(cfg["seconds"])
     ins = read_json(DATA / "reference" / "insights.json", {})
     bucket = ins.get("best_length_bucket_seconds")
     sec = bucket + 2 if bucket is not None else cfg["default_seconds"]  # middle of the best 5-second bucket
@@ -286,7 +288,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
 
     def frame(t):
-        k = max(0.0, min(1.0, (t - 1.0) / (seconds - 3.0)))
+        k = max(0.0, min(1.0, (t - 0.8) / max(1.0, seconds - 2.0)))
         k = k * k * (3 - 2 * k)
         off = int(k * scroll_max)
         im = page.crop((0, off, W, off + H)).convert("RGBA")
