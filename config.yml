@@ -1,0 +1,20 @@
+# Settings for the daily Shorts bot. Change these freely.
+channel_name: "30 day plan"         # shown if the API does not return a name
+reference_channel: "@CNZ_BLAZE"     # channel we watch for format ideas (never re-uploaded)
+series_name: "Day {day} of growing my channel"
+title_template: "Try this audio\U0001F631 | Day {day} #shorts"
+captions: ["Try this audio", "Use this audio", "Try this audio", "Watch till end"]   # rotates daily
+caption_emoji: "\U0001F631"
+description_template: |
+  Day {day} of growing this channel from scratch. These are my real YouTube Analytics numbers.
+  Subscribe to see Day {next_day}.
+
+  Music: original track made for this channel.
+  #shorts #youtubegrowth #day{day}
+tags: ["shorts", "youtube growth", "channel growth", "day {day}", "small youtuber"]
+category_id: "22"                    # People & Blogs, same as the reference channel
+privacy: "public"                    # public, unlisted or private
+seconds: 9                           # fixed video length; remove to follow the reference channel's best length
+min_seconds: 15
+max_seconds: 25
+default_seconds: 18
