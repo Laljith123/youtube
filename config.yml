@@ -1,7 +1,9 @@
 # Settings for the daily Shorts bot. Change these freely.
 reference_channel: "@CNZ_BLAZE"     # channel we watch for format ideas (never re-uploaded)
 series_name: "Day {day} of growing my channel"
-title_template: "Day {day} | watch my channel grow \U0001F4C8 #shorts"
+title_template: "Try this audio\U0001F631 | Day {day} #shorts"
+captions: ["Try this audio", "Use this audio", "Try this audio", "Watch till end"]   # rotates daily
+caption_emoji: "\U0001F631"
 description_template: |
   Day {day} of growing this channel from scratch. These are my real YouTube Analytics numbers.
   Subscribe to see Day {next_day}.

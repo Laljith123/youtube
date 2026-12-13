@@ -4,7 +4,7 @@ A GitHub Actions workflow that, every day at 7:30 AM IST:
 
 1. **Checks @CNZ_BLAZE's public uploads** (titles, lengths, posting times, views) and works out which length and hour do best. It only reads public numbers; nothing of theirs is downloaded or re-uploaded.
 2. **Pulls your real channel analytics** (YouTube Data API + YouTube Analytics API) and saves the history as CSV in `data/history/`.
-3. **Renders a "Day N" Short** from those real numbers: an animated stats dashboard, 1080x1920, with an original music track (`scripts/render_short.py`). The video length follows the reference channel's best-performing length (clamped to 15 to 25 s).
+3. **Renders the Short** in the reference format: a dark phone-style analytics dashboard (subscribers, last-28-day views, watch time, subs, likes with green/red arrows vs the 28 days before, and the latest video's stats) that scrolls slowly, with a red "Try this audio 😱" caption. Every number is your own real data (`scripts/render_short.py`). Music is original. The video length follows the reference channel's best-performing length (clamped to 15 to 25 s).
 4. **Uploads it** to your channel with the YouTube Data API (OAuth), logs it in `data/uploads.csv` and commits a still of each day to `data/renders/`.
 5. Writes `reports/latest.md` with your growth and what the reference channel is doing.
 
