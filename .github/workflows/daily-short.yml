@@ -54,7 +54,8 @@ jobs:
       - name: Render today's Short
         if: steps.day.outputs.n != ''
         run: |
-          python scripts/render_short.py --day ${{ steps.day.outputs.n }}
+          # A real upload needs today's analytics; a dry run may preview with old or sample numbers.
+          python scripts/render_short.py --day ${{ steps.day.outputs.n }} ${{ inputs.dry_run != true && '--require-fresh' || '' }}
           mkdir -p data/renders
           cp out/short.png data/renders/day-${{ steps.day.outputs.n }}.png
 
@@ -72,10 +73,14 @@ jobs:
           path: out/
           retention-days: 14
 
-      - name: Write report and save history
+      - name: Write report
+        if: always()
+        continue-on-error: true
+        run: python scripts/report.py
+
+      - name: Save history
         if: always()
         run: |
-          python scripts/report.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data reports

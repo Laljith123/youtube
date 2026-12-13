@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from common import DATA, ROOT, load_config, read_json
+from common import DATA, ROOT, load_config, read_json, today
 from music import make_track
 
 W, H, FPS = 1080, 1920, 30
@@ -135,9 +135,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--day", type=int, required=True)
     ap.add_argument("--out", default=str(ROOT / "out" / "short.mp4"))
+    ap.add_argument("--require-fresh", action="store_true",
+                    help="fail unless today's analytics were fetched (used before a real upload)")
     args = ap.parse_args()
     cfg = load_config()
-    s = read_json(DATA / "latest.json", None) or {
+    s = read_json(DATA / "latest.json", None)
+    if args.require_fresh and (not s or s.get("date") != today().isoformat()):
+        raise SystemExit("No fresh analytics for today, so not rendering a video that claims real numbers.")
+    s = s or {
         "channel_title": "My channel", "subscribers": 0, "views_28d": 0, "watch_hours_28d": 0,
         "subs_gained_28d": 0, "daily_views": [0, 0],
     }
