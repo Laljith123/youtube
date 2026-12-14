@@ -1,16 +1,26 @@
 {
   "analytics_api": false,
-  "date": "2026-12-13",
+  "date": "2026-12-14",
   "channel_title": "30 day plan",
   "subscribers": 0,
-  "total_views": 0,
-  "video_count": 0,
-  "views_28d": 0,
-  "watch_hours_28d": 0,
+  "total_views": 3,
+  "video_count": 1,
+  "views_28d": 3,
+  "watch_hours_28d": null,
   "subs_gained_28d": 0,
   "likes_28d": 0,
   "daily_views": [],
   "prev": null,
-  "latest_video": null,
-  "best_video": null
+  "latest_video": {
+    "video_id": "qduLa0pxpIE",
+    "title": "Try this audio😱 | Day 1 #shorts",
+    "published_at": "2026-12-13T14:41:15Z",
+    "views": 3,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct_viewed": null,
+    "rank": 1,
+    "rank_of": 1
+  },
+  "best_video": "Try this audio😱 | Day 1 #shorts"
 }
