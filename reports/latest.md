@@ -1,4 +1,4 @@
-# Daily report, 2026-12-17
+# Daily report, 2026-12-18
 
 ## My channel
 
@@ -6,7 +6,7 @@
 - Views, last 28 days: 0
 - Watch hours, last 28 days: 0
 - Net new subscribers, last 28 days: 0
-- Best recent video: Try this audio😱 | Day 4 #shorts
+- Best recent video: Try this audio😱 | Day 5 #shorts
 
 ## Last uploads
 
@@ -15,6 +15,7 @@
 - Day 3 (2026-12-15): https://youtube.com/shorts/JJjFW_2GU3Y
 - Day 4 (2026-12-16): https://youtube.com/shorts/MIdyr254AB0
 - Day 5 (2026-12-17): https://youtube.com/shorts/ZEIbN99FApQ
+- Day 6 (2026-12-18): https://youtube.com/shorts/RHkWfECiBAo
 
 ## Reference channel @CNZ_BLAZE
 
