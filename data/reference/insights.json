@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-29",
+  "checked": "2026-12-30",
   "channel": "@CNZ_BLAZE",
-  "videos_seen": 50,
+  "videos_seen": 51,
   "best_length_bucket_seconds": 20,
   "best_publish_hour_utc": 9,
   "newest_titles": [
@@ -9,38 +9,38 @@
     "Try this audio😱",
     "Try this audio😱",
     "Try this audio😱",
-    "Try this audio 😱"
+    "Try this audio😱"
   ],
   "top_videos": [
     {
       "video_id": "75gEbT4dFGw",
       "title": "Use this audio😱",
       "seconds": 18,
-      "views": 18492044
+      "views": 18676023
     },
     {
       "video_id": "q6X2IuUZB0Q",
       "title": "Use this audio😱",
       "seconds": 27,
-      "views": 10080210
+      "views": 10112425
     },
     {
       "video_id": "cS-0ByXcBZM",
       "title": "Try this audio😱🎧 #viral #youtubeshorts",
       "seconds": 26,
-      "views": 4470776
+      "views": 4495983
     },
     {
       "video_id": "OqzjGkkJe8w",
       "title": "Try this audio😱💯",
       "seconds": 26,
-      "views": 3762262
+      "views": 3766242
     },
     {
       "video_id": "1LG2XKuUZg4",
       "title": "Use this audio🎧",
       "seconds": 19,
-      "views": 2160842
+      "views": 2173429
     }
   ]
 }
